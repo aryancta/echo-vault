@@ -1,0 +1,170 @@
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+
+@layer base {
+  :root {
+    --background: 220 27% 8%;
+    --foreground: 210 40% 98%;
+    --card: 220 25% 16%;
+    --card-foreground: 210 40% 98%;
+    --popover: 220 25% 16%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 280 100% 70%;
+    --primary-foreground: 220 27% 8%;
+    --secondary: 220 25% 20%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 220 25% 12%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 220 25% 20%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 220 25% 20%;
+    --input: 220 25% 20%;
+    --ring: 280 100% 70%;
+    --radius: 0.75rem;
+  }
+
+  .light {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 280 100% 50%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 280 100% 50%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+@layer utilities {
+  .cosmic-gradient {
+    background: linear-gradient(135deg, hsl(280 100% 20%) 0%, hsl(220 27% 8%) 50%, hsl(280 100% 15%) 100%);
+  }
+  
+  .starfield-bg {
+    background-image: 
+      radial-gradient(2px 2px at 20px 30px, rgba(139, 92, 246, 0.3), transparent),
+      radial-gradient(2px 2px at 40px 70px, rgba(139, 92, 246, 0.2), transparent),
+      radial-gradient(1px 1px at 90px 40px, rgba(6, 182, 212, 0.2), transparent),
+      radial-gradient(1px 1px at 130px 80px, rgba(245, 158, 11, 0.2), transparent),
+      radial-gradient(2px 2px at 160px 30px, rgba(139, 92, 246, 0.1), transparent);
+    background-repeat: repeat;
+    background-size: 200px 200px;
+  }
+
+  .glow {
+    filter: drop-shadow(0 0 8px currentColor);
+  }
+
+  .glow-strong {
+    filter: drop-shadow(0 0 16px currentColor) drop-shadow(0 0 24px currentColor);
+  }
+
+  .glass {
+    backdrop-filter: blur(12px);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .text-cosmic-gradient {
+    background: linear-gradient(135deg, #8B5CF6 0%, #06B6D4 50%, #F59E0B 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .animate-pulse-glow {
+    animation: pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  .animate-drift {
+    animation: drift 8s ease-in-out infinite alternate;
+  }
+
+  @keyframes float {
+    0%, 100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% {
+      opacity: 0.5;
+      filter: drop-shadow(0 0 8px currentColor);
+    }
+    50% {
+      opacity: 1;
+      filter: drop-shadow(0 0 16px currentColor);
+    }
+  }
+
+  @keyframes drift {
+    0% {
+      transform: translateX(0px) translateY(0px);
+    }
+    25% {
+      transform: translateX(5px) translateY(-5px);
+    }
+    50% {
+      transform: translateX(-5px) translateY(5px);
+    }
+    75% {
+      transform: translateX(8px) translateY(2px);
+    }
+    100% {
+      transform: translateX(0px) translateY(0px);
+    }
+  }
+
+  .constellation-node {
+    transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .constellation-node:hover {
+    filter: drop-shadow(0 0 16px currentColor);
+    transform: scale(1.1);
+  }
+
+  .constellation-connection {
+    transition: opacity 300ms ease-in-out;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}

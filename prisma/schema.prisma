@@ -1,0 +1,143 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model UserProfile {
+  id                       String    @id @default(cuid())
+  name                     String
+  email                    String?
+  theme                    String    @default("system") // light/dark/system
+  resurfacingFrequency     String    @default("daily") // hourly/daily/weekly
+  preferredFragmentTypes   String    @default("text,link,image,voice") // comma-separated
+  onboardingCompleted      Boolean   @default(false)
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
+
+  // Relationships
+  fragments                Fragment[]
+  timelineEvents           TimelineEvent[]
+
+  @@map("user_profiles")
+}
+
+model Fragment {
+  id                String    @id @default(cuid())
+  userId            String
+  type              String    // text/link/image/voice/conversation
+  title             String
+  content           String
+  summary           String
+  sourceUrl         String?
+  thumbnailUrl      String?
+  tags              String    @default("") // comma-separated
+  status            String    @default("active") // active/archived/snoozed
+  importanceScore   Float     @default(0.5)
+  resurfacingScore  Float     @default(0.5)
+  lastSeenAt        DateTime?
+  capturedAt        DateTime  @default(now())
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  // Relationships
+  user              UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sourceRelations   FragmentRelation[] @relation("SourceFragment")
+  targetRelations   FragmentRelation[] @relation("TargetFragment")
+  rediscoveryCards  RediscoveryCard[]
+  timelineEvents    TimelineEvent[]
+
+  @@map("fragments")
+}
+
+model FragmentRelation {
+  id                String   @id @default(cuid())
+  sourceFragmentId  String
+  targetFragmentId  String
+  relationType      String   // shared_topic/same_project/similar_phrase/same_time
+  score             Float
+  reason            String
+  createdAt         DateTime @default(now())
+
+  // Relationships
+  sourceFragment    Fragment @relation("SourceFragment", fields: [sourceFragmentId], references: [id], onDelete: Cascade)
+  targetFragment    Fragment @relation("TargetFragment", fields: [targetFragmentId], references: [id], onDelete: Cascade)
+
+  @@unique([sourceFragmentId, targetFragmentId])
+  @@map("fragment_relations")
+}
+
+model RediscoveryCard {
+  id           String   @id @default(cuid())
+  fragmentId   String
+  headline     String
+  reason       String
+  confidence   Float
+  status       String   @default("pending") // pending/opened/snoozed/dismissed/saved_today
+  generatedAt  DateTime @default(now())
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relationships
+  fragment     Fragment @relation(fields: [fragmentId], references: [id], onDelete: Cascade)
+  actions      RediscoveryAction[]
+
+  @@map("rediscovery_cards")
+}
+
+model RediscoveryAction {
+  id                 String   @id @default(cuid())
+  rediscoveryCardId  String
+  fragmentId         String
+  action             String   // open/snooze/dismiss/save_today
+  note               String?
+  createdAt          DateTime @default(now())
+
+  // Relationships
+  rediscoveryCard    RediscoveryCard @relation(fields: [rediscoveryCardId], references: [id], onDelete: Cascade)
+
+  @@map("rediscovery_actions")
+}
+
+model TimelineEvent {
+  id          String   @id @default(cuid())
+  userId      String
+  fragmentId  String?
+  eventType   String   // captured/resurfaced/opened/snoozed/archived/updated
+  title       String
+  description String
+  eventDate   DateTime
+  createdAt   DateTime @default(now())
+
+  // Relationships
+  user        UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fragment    Fragment?   @relation(fields: [fragmentId], references: [id], onDelete: SetNull)
+
+  @@map("timeline_events")
+}
+
+model ResearchInsight {
+  id          String   @id @default(cuid())
+  title       String
+  detail      String
+  source      String   // interview/survey/observation
+  priority    String   // high/medium/low
+  createdAt   DateTime @default(now())
+
+  @@map("research_insights")
+}
+
+model IterationNote {
+  id        String   @id @default(cuid())
+  title     String
+  before    String
+  after     String
+  reason    String
+  createdAt DateTime @default(now())
+
+  @@map("iteration_notes")
+}
